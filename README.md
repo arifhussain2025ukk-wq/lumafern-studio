@@ -9,17 +9,12 @@ No account setup is needed on the public editor. Pick a scene starter or enter a
 ## Optional private Modal deployment (billable)
 The public website works independently. The private route uses the official Wan-AI/Wan2.2-TI2V-5B-Diffusers weights and a single H100. It only starts for a valid studio password. Do not use account passwords or provider tokens as a studio password.
 
-1. In Modal → Usage & Billing check available credits, set the workspace out-of-pocket spend limit to zero and confirm the setting before deploying. Only proceed if the account permits GPU access within your chosen allowance. Model storage, downloads, CPU and GPU time may consume credits. With low credit, use shared mode.
-2. Create a Modal secret named lumafern-studio with a random STUDIO_PASSWORD (32+ ASCII characters). Set it in the Modal dashboard only.
-3. From a trusted checkout in the VS Code terminal with Python 3.11+, run the following commands individually, completing the official browser authorisation. The prepare job caches the model on a Modal CPU worker. No model download to your laptop is needed.
+### Windows setup
 
-```sh
-python -m pip install "modal>=1.2,<2"
-python -m modal setup
-python -m modal run backend.py::prepare
-python -m modal deploy backend.py
-```
+1. Confirm that Usage & Billing in Modal shows free credits and a $0 spend limit. The image build and inference consume resources. This version stores weights in the container image and creates no persistent Modal Volume.
+2. Use Python 3.11 or 3.12. Download the repository ZIP and extract it, or open a current checkout. In the VS Code terminal run `.\start-modal.cmd` from the project directory. Alternatively double-click start-modal.cmd in File Explorer.
+3. Sign in through the official Modal prompt for the intended workspace. The launcher creates a one-hour deployment token in a temporary configuration. Choose a separate studio password of 16 or more printable ASCII characters. Use a password manager. On repeat deployments enter the existing studio password, since the launcher never replaces an existing Modal secret.
+4. Allow the cloud image build to finish. The launcher verifies the authenticated health endpoint and prints the HTTPS modal.run address. In Lumafern Settings enter that address and the studio password. Select Wan 2.2 5B and try a two-second clip. Reloading clears the password. GPU rendering starts only after submission.
+5. If the deployment is interrupted, check Modal Apps and the build logs before trying again. Stop the app there when no longer needed. If you fork the project, change the allowed origin in backend.py.
 
-4. In the studio's Settings enter the HTTPS modal.run address printed by deploy and the separate studio password. The password stays in tab memory. Reload to clear it. Each submission may use credits. Never put keys into public files. If you fork the site, change allowed origins in backend.py. Remove the deployment and cached volume when no longer needed.
-
-The HTML editor is public. The optional library lock protects only clips on this browser. It cannot hide uploaded data from a GPU provider. Each browser profile has a separate library. Clearing site data erases it. The private backend is separate from the public shared inference path.
+The HTML editor is public. The optional library lock protects only clips in this browser. It cannot hide uploads from a GPU provider. Each browser has its own library. Clearing site data erases it. Never put secrets in GitHub.
