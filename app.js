@@ -24,6 +24,7 @@ $('config').onsubmit=e=>{
  localStorage.lfhost=endpoint;$('prefs').close();$('model').value=endpoint?'modal':'shared';sync()
 }
 function sync(){
+ $('model').options[1].hidden=!localStorage.lfhost
  const local=$('model').value==='modal'
  $('quality').hidden=local
  $('ratio').options[2].disabled=local
@@ -106,13 +107,13 @@ $('maker').onsubmit=async e=>{
  const timer=setTimeout(()=>job?.abort(),600000)
  $('run').textContent='Stop waiting';$('dismiss').click()
  try{
- statusLine('Preparing scene')
+ $('backup').hidden=true;statusLine('Preparing scene')
  if(isImage)p.image=await crop($('file').files[0],w,h)
  const blob=await (privateMode?privateVideo:shared)(p,job.signal,statusLine)
  if(await blob.slice(4,8).text()!=='ftyp')throw Error('Response was not an MP4.')
  if(url)URL.revokeObjectURL(url)
  url=URL.createObjectURL(blob);$('player').src=url;$('download').href=url;$('out').hidden=false
- statusLine('Ready · Seed '+p.seed)
+ $('backup').hidden=true;statusLine('Ready · Seed '+p.seed)
  try{const clip={id:Date.now(),prompt,blob};await data('put',await vaultInfo()?await protect(clip,vaultKey):clip)}catch{statusLine('Ready · Storage full or unavailable. Download now.')}
  }catch(err){statusLine(job.signal.aborted?'Stopped waiting. A submitted GPU job may still finish.':'Generation failed · '+err.message+' · Check Settings for provider links.')}
  finally{clearTimeout(timer);job=null;$('run').textContent='Generate　↗'}

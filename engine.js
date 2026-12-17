@@ -34,6 +34,10 @@ async function shared({image,prompt,negative,seconds,seed,w,h,steps},signal,stat
   const [pic]=await call(flux,'infer',[prompt,seed,false,w,h,4],signal)
   image=await media(pic,flux,signal)
  }
+ const link=document.getElementById("frameLink")
+ if(link.href)URL.revokeObjectURL(link.href)
+ link.href=URL.createObjectURL(image);link.download="first-frame."+(image.type.split("/")[1]||"png")
+ document.getElementById("backup").hidden=false
  status('Uploading starting frame')
  const form=new FormData()
  form.append('files',image,'start.'+(image.type.split('/')[1]||'png'))

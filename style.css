@@ -35,3 +35,4 @@ article{overflow-wrap:anywhere}article button{margin:4px}
 #status:has(+ #out[hidden]){border-left:3px solid var(--mint)}
 #sample{width:95px;background:none;font-size:13px;color:var(--mint)}
 @media(max-width:620px){.input{flex-wrap:wrap}.input textarea{flex:1 0 100%}}
+#backup{width:90%;margin:15px auto}#backup a{color:var(--mint)}

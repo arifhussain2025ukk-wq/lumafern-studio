@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lumafern • Video studio</title><link rel="icon" href="logo.webp"><link rel="stylesheet" href="style.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lumafern • Video studio</title><link rel="icon" href="logo.webp"><link rel="stylesheet" href="style.css?v=5"></head>
 <body>
 <header><strong><img src="logo.webp" width="36" alt="">Lumafern</strong><nav><button id="studio" class="on">Studio</button><button id="library">Library</button></nav><div class="row"><button id="lock">Protect</button><button id="settings">Settings</button></div></header>
 <main>
@@ -15,7 +15,7 @@
 <div id="advanced" hidden><label>Negative prompt<input id="neg" value="blurry, static, distorted, watermark, flicker"></label><label>Seed<input type="number" min="0" max="2147483647" placeholder="Random" id="seed"></label><label id="quality">Inference steps<select id="steps"><option>4</option><option>6</option><option>8</option></select></label></div>
 <p id="notice"></p></form>
 <div id="status" role="status" hidden></div>
-<div id="out" hidden><video id="player" controls playsinline></video><div class="row"><a id="download" download="lumafern.mp4">Download MP4 ↓</a><button id="dismiss">Close</button></div></div>
+<p id="backup" hidden><a id="frameLink" download="first-frame.png">Save first frame ↓</a> · <a target="_blank" rel="noopener" href="https://huggingface.co/spaces/zerogpu-aoti/wan2-2-fp8da-aoti-faster">Try Wan signed in ↗</a></p><div id="out" hidden><video id="player" controls playsinline></video><div class="row"><a id="download" download="lumafern.mp4">Download MP4 ↓</a><button id="dismiss">Close</button></div></div>
 <h2>Scene starters</h2><div class="grid" id="cards"></div>
 </section>
 <section id="vault" hidden><h1>Library</h1><p>Saved in this browser only. Download your favourites before clearing site data.</p><div class="grid" id="clips"></div></section>
@@ -25,4 +25,4 @@
 <p><a href="https://huggingface.co/spaces/black-forest-labs/FLUX.1-schnell" target="_blank" rel="noopener">FLUX first frame ↗</a>　<a href="https://huggingface.co/spaces/zerogpu-aoti/wan2-2-fp8da-aoti-faster" target="_blank" rel="noopener">Wan video ↗</a></p>
 <hr><h2>Private Modal server</h2><p>Optional. Only use your own deployment. Compute usage may cost money. The studio password stays in this tab.</p>
 <form id="config"><label>Modal HTTPS address<input id="host" type="url" placeholder="https://…modal.run"></label><label>Studio password<input id="pass" type="password" autocomplete="off" placeholder="Never enter a Modal API token"></label><button class="primary">Save settings</button></form></dialog>
-<dialog id="login"><h2 id="lockTitle"></h2><p id="lockNote"></p><form id="unlock"><input id="phrase" type="password" minlength="10" autocomplete="off" required placeholder="Library passphrase"><input id="again" type="password" autocomplete="off" placeholder="Repeat passphrase"><button class="primary" id="unlockButton">Continue</button> <button type="button" id="back">Cancel</button></form></dialog><script src="engine.js"></script><script src="app.js"></script><script src="vault.js"></script></body></html>
+<dialog id="login"><h2 id="lockTitle"></h2><p id="lockNote"></p><form id="unlock"><input id="phrase" type="password" minlength="10" autocomplete="off" required placeholder="Library passphrase"><input id="again" type="password" autocomplete="off" placeholder="Repeat passphrase"><button class="primary" id="unlockButton">Continue</button> <button type="button" id="back">Cancel</button></form></dialog><script src="engine.js?v=5"></script><script src="app.js?v=5"></script><script src="vault.js?v=5"></script></body></html>
