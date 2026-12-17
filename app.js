@@ -30,6 +30,7 @@ function sync(){
  if(local&&$('ratio').value==='1:1')$('ratio').selectedIndex=0
  $('notice').textContent=local?'Private Modal · 720p class · GPU usage billed to your workspace.':'Shared GPU · '+(isImage?'Wan':'FLUX → Wan')+' · Sends prompts and frames to public Spaces. Avoid sensitive content. Free quotas apply.'
  $('upload').hidden=!isImage
+ $('sample').hidden=!isImage
  $('file').required=isImage
  $('textMode').classList.toggle('on',!isImage);$('imageMode').classList.toggle('on',isImage)
 }
@@ -72,9 +73,11 @@ $('library').onclick=async()=>{
  page(true);links.forEach(s=>URL.revokeObjectURL(s));links=[]
  const grid=$('clips');grid.replaceChildren()
  try{
- const list=await data('getAll')
+ if(await vaultInfo()&&!vaultKey){grid.textContent='Library locked';return showLogin()}
+ const list=(await data('getAll')).filter(c=>c.id)
  if(!list.length)grid.textContent='Your first clip will appear here.'
- for(const clip of list.reverse()){
+ for(const item of list.reverse()){
+ const clip=await readClip(item)
  const a=document.createElement('article')
  a.innerHTML='<video controls playsinline preload="metadata"></video><p></p><a>Download ↓</a><button>Delete</button>'
  const src=URL.createObjectURL(clip.blob);links.push(src)
@@ -90,6 +93,8 @@ function statusLine(s){$('status').hidden=false;$('status').textContent=s}
 $('run').onclick=e=>{if(job){e.preventDefault();job.abort()}}
 $('maker').onsubmit=async e=>{
  e.preventDefault()
+ if(job)return
+ if(await vaultInfo().catch(()=>null)&&!vaultKey)return showLogin()
  if(job)return
  const prompt=$('promptBox').value.trim()
  if(!prompt)return statusLine('Describe your scene first.')
@@ -108,7 +113,16 @@ $('maker').onsubmit=async e=>{
  if(url)URL.revokeObjectURL(url)
  url=URL.createObjectURL(blob);$('player').src=url;$('download').href=url;$('out').hidden=false
  statusLine('Ready · Seed '+p.seed)
- try{await data('put',{id:Date.now(),prompt,blob})}catch{statusLine('Ready · Storage full or unavailable. Download now.')}
+ try{const clip={id:Date.now(),prompt,blob};await data('put',await vaultInfo()?await protect(clip,vaultKey):clip)}catch{statusLine('Ready · Storage full or unavailable. Download now.')}
  }catch(err){statusLine(job.signal.aborted?'Stopped waiting. A submitted GPU job may still finish.':'Generation failed · '+err.message+' · Check Settings for provider links.')}
  finally{clearTimeout(timer);job=null;$('run').textContent='Generate　↗'}
+}
+$('sample').onclick=async()=>{
+ try{
+ const r=await request('foam.webp',{})
+ const files=new DataTransfer()
+ files.items.add(new File([await r.blob()],'ocean.webp',{type:'image/webp'}))
+ $('file').files=files.files;$('file').onchange()
+ $('promptBox').value=presets[2][1]
+ }catch{statusLine('Could not load sample. Choose your own image.')}
 }
