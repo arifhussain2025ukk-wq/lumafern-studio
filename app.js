@@ -15,16 +15,36 @@ presets.forEach(([title],i)=>{
  b.textContent=title+'　↗';b.onclick=()=>choose(i);$('cards').append(b)
 })
 $('ideas').onclick=()=>choose(Math.floor(Math.random()*4))
-$('host').value=localStorage.lfhost||''
+const privateLink=new URLSearchParams(location.search).get('private')==='us-east'
+const owner=location.hostname.split('.')[0]
+const suggestedHost=privateLink?'https://'+owner+'--lumafern-api.us-east.modal.run':''
+let connectedHost=localStorage.lfhost||suggestedHost
+let studioPassword=''
+$('host').value=suggestedHost||connectedHost
 $('settings').onclick=()=>$('prefs').showModal()
-$('config').onsubmit=e=>{
+$('config').onsubmit=async e=>{
  e.preventDefault()
  const endpoint=$('host').value.trim().replace(/\/$/,'')
- if(endpoint&&!/^https:\/\/[a-z0-9-]+\.modal\.run$/.test(endpoint))return alert('Enter your HTTPS modal.run address without a path.')
+ const password=$('pass').value
+ if(endpoint&&!validModal(endpoint))return alert('Enter your HTTPS modal.run address without a path.')
+ const button=e.submitter||$('config').querySelector('button')
+ if(endpoint){
+  if(!password)return alert('Enter the studio password you chose during deployment.')
+  button.disabled=true;button.textContent='Checking connection…'
+  try{
+   const check=await fetch(endpoint+'/health',{headers:{Authorization:'Bearer '+password},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(60000)})
+   if(check.status===401)return alert('Studio password incorrect. Try again.')
+   if(!check.ok||(await check.json()).service!=='lumafern')throw Error()
+  }catch{return alert('Unable to verify the studio. Check your Modal URL and connection.')}
+  finally{button.disabled=false;button.textContent='Save settings'}
+ }
+ connectedHost=endpoint;studioPassword=endpoint?password:''
+ $('pass').value=''
  localStorage.lfhost=endpoint;$('prefs').close();$('model').value=endpoint?'modal':'shared';sync()
+ statusLine(endpoint?'Private Modal connected · Select a scene and generate.':'Shared GPU selected.')
 }
 function sync(){
- $('model').options[1].hidden=!localStorage.lfhost
+ $('model').options[1].hidden=!connectedHost
  const local=$('model').value==='modal'
  $('quality').hidden=local
  $('ratio').options[2].disabled=local
@@ -100,7 +120,7 @@ $('maker').onsubmit=async e=>{
  const prompt=$('promptBox').value.trim()
  if(!prompt)return statusLine('Describe your scene first.')
  const privateMode=$('model').value==='modal'
- if(privateMode&&(!localStorage.lfhost||!$('pass').value))return $('prefs').showModal()
+ if(privateMode&&(!connectedHost||!studioPassword))return $('prefs').showModal()
  const [w,h]={'16:9':[1024,576],'9:16':[576,1024],'1:1':[768,768]}[$('ratio').value]
  const p={w,h,prompt,seconds:+$('duration').value,negative:$('neg').value,steps:+$('steps').value,seed:$('seed').value===''?Math.floor(Math.random()*2147483647):+$('seed').value}
  job=new AbortController()
@@ -126,4 +146,9 @@ $('sample').onclick=async()=>{
  $('file').files=files.files;$('file').onchange()
  $('promptBox').value=presets[2][1]
  }catch{statusLine('Could not load sample. Choose your own image.')}
+}
+
+if(connectedHost){
+ $('model').value='modal';sync()
+ if(privateLink){$('duration').value='2';$('prefs').showModal();$('pass').focus()}
 }
