@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 app = modal.App("lumafern")
-cache = modal.Volume.from_name("lumafern-models", create_if_missing=True)
+
 image = modal.Image.debian_slim(python_version="3.11").pip_install(
     "torch==2.8.0", "torchvision==0.23.0", "diffusers==0.36.0",
     "transformers==4.57.3", "accelerate==1.12.0", "sentencepiece",
@@ -18,13 +18,14 @@ api_image = modal.Image.debian_slim(python_version="3.11").pip_install(
 )
 model = "Wan-AI/Wan2.2-TI2V-5B-Diffusers"
 
-@app.function(image=image, volumes={"/models": cache}, timeout=1800)
 def prepare():
     from huggingface_hub import snapshot_download
     snapshot_download(model, ignore_patterns=["*.bin","*.pth"])
-    cache.commit()
 
-@app.function(image=image, gpu="H100", volumes={"/models":cache},
+
+image = image.run_function(prepare, timeout=1800)
+
+@app.function(image=image, gpu="H100",
               timeout=540, max_containers=1, scaledown_window=2, retries=0)
 def render(prompt, negative, seconds, seed, portrait, picture):
     import torch
@@ -70,6 +71,11 @@ def api():
             raise HTTPException(401,"Check your studio password")
     def sign(identity):
         return hmac.digest(key,identity.encode(),"sha256").hex()
+
+    @service.get("/health")
+    async def health(request: Request):
+        check(request)
+        return {"service":"lumafern"}
 
     @service.post("/jobs")
     async def submit(request: Request, prompt: str=Form(...,min_length=1,max_length=900),
