@@ -43,3 +43,18 @@ async function shared({image,prompt,negative,seconds,seed,w,h,steps},signal,stat
  status('Fetching video')
  return media(movie.video||movie,wan,signal)
 }
+async function privateVideo(p,signal,status){
+ const base=localStorage.lfhost
+ if(!/^https:\/\/[a-z0-9-]+\.modal\.run$/.test(base))throw Error('Invalid Modal server')
+ const headers={Authorization:'Bearer '+document.getElementById('pass').value}
+ const body=new FormData()
+ for(const [k,v] of Object.entries(p))body.append(k,v)
+ status('Submitting to Modal')
+ const {id}=await (await request(base+'/jobs',{method:'POST',headers,body,signal,redirect:'error'})).json()
+ for(;;){
+  await new Promise(r=>setTimeout(r,4000))
+  const r=await request(base+'/jobs/'+encodeURIComponent(id),{headers,signal,redirect:'error'})
+  if(r.status===200)return r.blob()
+  status('Modal · queued or rendering')
+ }
+}
