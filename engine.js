@@ -1,3 +1,6 @@
+function validModal(url){
+ return /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)?\.modal\.run$/.test(url)
+}
 const wan='https://zerogpu-aoti-wan2-2-fp8da-aoti-faster.hf.space/gradio_api'
 const flux='https://black-forest-labs-flux-1-schnell.hf.space/gradio_api'
 async function request(url,options){
@@ -48,9 +51,9 @@ async function shared({image,prompt,negative,seconds,seed,w,h,steps},signal,stat
  return media(movie.video||movie,wan,signal)
 }
 async function privateVideo(p,signal,status){
- const base=localStorage.lfhost
- if(!/^https:\/\/[a-z0-9-]+\.modal\.run$/.test(base))throw Error('Invalid Modal server')
- const headers={Authorization:'Bearer '+document.getElementById('pass').value}
+ const base=connectedHost
+ if(!validModal(base))throw Error('Invalid Modal server')
+ const headers={Authorization:'Bearer '+studioPassword}
  const body=new FormData()
  for(const [k,v] of Object.entries(p))body.append(k,v)
  status('Submitting to Modal')
